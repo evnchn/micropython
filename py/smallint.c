@@ -36,14 +36,10 @@ mp_int_t mp_small_int_modulo(mp_int_t dividend, mp_int_t divisor) {
 }
 
 mp_int_t mp_small_int_floor_divide(mp_int_t num, mp_int_t denom) {
-    if (num >= 0) {
-        if (denom < 0) {
-            num += -denom - 1;
-        }
-    } else {
-        if (denom >= 0) {
-            num += -denom + 1;
-        }
+    // viper passes full machine words, so don't adjust num before dividing: that can overflow
+    mp_int_t quot = num / denom;
+    if (quot * denom != num && (num ^ denom) < 0) {
+        quot -= 1;
     }
-    return num / denom;
+    return quot;
 }
